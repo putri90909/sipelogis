@@ -1,3 +1,81 @@
+const sidebar=document.querySelector('.sidebar');
+if(sidebar){
+    const sidebarToggle=sidebar.querySelector('.sidebar-toggle');
+    const storageKey='psychcare-sidebar-collapsed';
+    let collapsed=false;
+    try{collapsed=localStorage.getItem(storageKey)==='1';}catch(error){}
+    const renderSidebar=()=>{
+        document.body.classList.toggle('sidebar-collapsed',collapsed);
+        if(sidebarToggle){
+            sidebarToggle.setAttribute('aria-expanded',String(!collapsed));
+            sidebarToggle.setAttribute('aria-label',collapsed?'Buka sidebar':'Tutup sidebar');
+        }
+    };
+    sidebarToggle?.addEventListener('click',()=>{
+        collapsed=!collapsed;
+        try{localStorage.setItem(storageKey,collapsed?'1':'0');}catch(error){}
+        renderSidebar();
+    });
+    renderSidebar();
+}
+
+const rejectButtons=document.querySelectorAll('[data-reject-confirm]');
+if(rejectButtons.length){
+    const dialog=document.createElement('dialog');
+    dialog.className='reject-confirm-dialog';
+    dialog.setAttribute('aria-labelledby','reject-confirm-title');
+    dialog.innerHTML=`
+        <form method="dialog" class="reject-confirm-content">
+            <span class="reject-confirm-icon" aria-hidden="true">!</span>
+            <h2 id="reject-confirm-title">Tolak permintaan?</h2>
+            <p>Permintaan sesi curhat ini akan ditandai ditolak.</p>
+            <div class="reject-confirm-actions">
+                <button class="btn btn-light" type="button" value="cancel">Tidak</button>
+                <button class="btn reject-confirm-yes" type="button" value="confirm">Yakin</button>
+            </div>
+        </form>
+    `;
+    document.body.appendChild(dialog);
+    let pendingForm=null;
+    rejectButtons.forEach(button=>{
+        button.addEventListener('click',event=>{
+            event.preventDefault();
+            pendingForm=button.closest('form');
+            if(typeof dialog.showModal==='function')dialog.showModal();
+            else if(window.confirm('Yakin ingin menolak permintaan sesi curhat ini?')&&pendingForm){
+                let action=pendingForm.querySelector('input[name="action"][data-confirm-action]');
+                if(!action){
+                    action=document.createElement('input');
+                    action.type='hidden';
+                    action.name='action';
+                    action.dataset.confirmAction='true';
+                    pendingForm.appendChild(action);
+                }
+                action.value='reject';
+                pendingForm.submit();
+            }
+        });
+    });
+    dialog.querySelector('[value="cancel"]').addEventListener('click',()=>dialog.close());
+    dialog.querySelector('[value="confirm"]').addEventListener('click',()=>{
+        if(!pendingForm)return;
+        let action=pendingForm.querySelector('input[name="action"][data-confirm-action]');
+        if(!action){
+            action=document.createElement('input');
+            action.type='hidden';
+            action.name='action';
+            action.dataset.confirmAction='true';
+            pendingForm.appendChild(action);
+        }
+        action.value='reject';
+        dialog.close();
+        HTMLFormElement.prototype.submit.call(pendingForm);
+    });
+    dialog.addEventListener('click',event=>{
+        if(event.target===dialog)dialog.close();
+    });
+}
+
 document.querySelectorAll('form[data-confirm]').forEach(form=>form.addEventListener('submit',event=>{
     if(!window.confirm(form.dataset.confirm)){
         event.preventDefault();
@@ -15,6 +93,19 @@ document.querySelectorAll('form[data-prevent-double-submit]').forEach(form=>form
     form.dataset.submitting='true';
     setTimeout(()=>form.querySelectorAll('button[type="submit"],button:not([type])').forEach(button=>{button.disabled=true;}),0);
 }));
+
+document.querySelectorAll('[data-password-toggle]').forEach(button=>{
+    const input=document.getElementById(button.dataset.passwordTarget);
+    if(!input)return;
+    button.hidden=false;
+    button.addEventListener('click',()=>{
+        const showPassword=input.type==='password';
+        input.type=showPassword?'text':'password';
+        button.setAttribute('aria-pressed',String(showPassword));
+        button.setAttribute('aria-label',showPassword?'Sembunyikan kata sandi':'Tampilkan kata sandi');
+        input.focus();
+    });
+});
 
 const consultationForm=document.querySelector('[data-consultation-form]');
 if(consultationForm){
@@ -189,4 +280,24 @@ if(chatShell&&chatBody){
     chatBody.scrollTop=chatBody.scrollHeight;
     if(initialStatus==='active')window.setInterval(poll,2500);
     else window.setInterval(poll,5000);
+}
+
+const revealTargets=document.querySelectorAll(
+    '.landing>.hero,.landing>.care-highlights,.landing>.feature-section,.landing>.care-journey,.landing>.disclaimer,.auth-wrap>*,.app-main>.page-head,.app-main>.welcome-banner,.app-main>.stats-grid,.app-main>.content-grid,.app-main>section,.app-main>.panel,.app-main>.result-card,.footer'
+);
+if('IntersectionObserver' in window&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const revealObserver=new IntersectionObserver((entries,observer)=>{
+        entries.forEach(entry=>{
+            if(entry.isIntersecting){
+                entry.target.classList.add('is-visible');
+                observer.unobserve(entry.target);
+            }
+        });
+    },{threshold:.12,rootMargin:'0px 0px -24px 0px'});
+
+    revealTargets.forEach((element,index)=>{
+        element.classList.add('motion-reveal');
+        element.style.setProperty('--reveal-delay',`${index%4*65}ms`);
+        revealObserver.observe(element);
+    });
 }

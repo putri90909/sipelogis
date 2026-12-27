@@ -20,6 +20,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $emailValue = trim($_POST['email'] ?? '');
     $email = filter_var($emailValue, FILTER_VALIDATE_EMAIL);
     $password = $_POST['password'] ?? '';
+    $passwordConfirmation = $_POST['password_confirmation'] ?? '';
 
     $parsedBirthDate = DateTimeImmutable::createFromFormat('!Y-m-d', $birthDate);
     $validBirthDate = $parsedBirthDate
@@ -41,8 +42,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         || !$validGender
         || !$validPhone
         || strlen($password) < 8
+        || $password !== $passwordConfirmation
     ) {
-        $error = 'Lengkapi data diri dengan benar. Pendaftaran hanya untuk usia 11 tahun ke atas dan kata sandi minimal 8 karakter.';
+        $error = 'Lengkapi data diri dengan benar. Pendaftaran hanya untuk usia 11 tahun ke atas, kata sandi minimal 8 karakter, dan kedua kolom kata sandi harus sama.';
     } else {
         try {
             $stmt = $pdo->prepare(
@@ -113,7 +115,22 @@ require __DIR__ . '/includes/header.php';
         <input id="email" type="email" name="email" required autocomplete="email" placeholder="nama@email.com" value="<?= e($emailValue) ?>">
 
         <label for="password">Kata sandi</label>
-        <input id="password" type="password" name="password" minlength="8" required autocomplete="new-password" placeholder="Minimal 8 karakter">
+        <div class="password-input-wrap">
+            <input id="password" type="password" name="password" minlength="8" required autocomplete="new-password" placeholder="Minimal 8 karakter">
+            <button class="password-visibility-toggle" type="button" data-password-toggle data-password-target="password" aria-label="Tampilkan kata sandi" aria-pressed="false">
+                <svg class="eye-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="eye-closed" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path d="m3 3 18 18"/></svg>
+            </button>
+        </div>
+        <label for="password_confirmation">Ulangi kata sandi</label>
+        <div class="password-input-wrap">
+            <input id="password_confirmation" type="password" name="password_confirmation" minlength="8" required autocomplete="new-password" placeholder="Masukkan kata sandi yang sama">
+            <button class="password-visibility-toggle" type="button" data-password-toggle data-password-target="password_confirmation" aria-label="Tampilkan kata sandi" aria-pressed="false">
+                <svg class="eye-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="eye-closed" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path d="m3 3 18 18"/></svg>
+            </button>
+        </div>
+        <small id="password-match" class="muted" aria-live="polite"></small>
 
         <button class="btn full" type="submit">Buat akun →</button>
         <p class="form-foot">Sudah punya akun? <a href="<?= base_url('login.php') ?>">Masuk</a></p>
@@ -123,6 +140,9 @@ require __DIR__ . '/includes/header.php';
 (() => {
     const birthDateInput = document.getElementById('birth_date');
     const categoryLabel = document.getElementById('age-category');
+    const passwordInput = document.getElementById('password');
+    const passwordConfirmationInput = document.getElementById('password_confirmation');
+    const passwordMatchLabel = document.getElementById('password-match');
     const categories = [
         [11, 17, '11–17 tahun'],
         [18, 24, '18–24 tahun'],
@@ -155,6 +175,26 @@ require __DIR__ . '/includes/header.php';
 
     birthDateInput.addEventListener('change', updateAgeCategory);
     updateAgeCategory();
+
+    function updatePasswordMatch() {
+        if (!passwordConfirmationInput.value) {
+            passwordMatchLabel.textContent = '';
+            passwordConfirmationInput.setCustomValidity('');
+            return;
+        }
+
+        const passwordsMatch = passwordInput.value === passwordConfirmationInput.value;
+        passwordMatchLabel.textContent = passwordsMatch
+            ? 'Kata sandi sama.'
+            : 'Kata sandi belum sama.';
+        passwordConfirmationInput.setCustomValidity(
+            passwordsMatch ? '' : 'Kata sandi harus sama.'
+        );
+    }
+
+    passwordInput.addEventListener('input', updatePasswordMatch);
+    passwordConfirmationInput.addEventListener('input', updatePasswordMatch);
+    updatePasswordMatch();
 })();
 </script>
 <?php require __DIR__ . '/includes/footer.php'; ?>

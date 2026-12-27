@@ -92,7 +92,7 @@ require __DIR__ . '/../includes/header.php';
 
         <section class="notice" style="margin-top:24px">
             <b>Untuk mengetahui hasil rinci</b>
-            <p>Hasil rinci dapat dibahas bersama psikolog atau admin. Silakan hubungi mereka untuk mendapatkan penjelasan dan dukungan yang sesuai.</p>
+            <p>Hasil screening akan terlihat di Riwayat Screening psikolog yang menangani setelah kamu mengajukan sesi dan menyetujui berbagi hasil di Ruang Curhat. Hasil ini dapat dibahas bersama psikolog atau admin untuk mendapatkan penjelasan dan dukungan yang sesuai.</p>
             <div class="result-actions">
                 <a class="btn" href="<?= base_url('user/chat.php') ?>">Hubungi psikolog</a>
                 <a class="btn btn-whatsapp" href="<?= e($whatsappRoomUrl) ?>">Hubungi admin</a>

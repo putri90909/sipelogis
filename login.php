@@ -9,7 +9,7 @@ $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = filter_input(INPUT_POST, 'email', FILTER_VALIDATE_EMAIL);
     $password = $_POST['password'] ?? '';
-    $stmt = $pdo->prepare('SELECT id, name, email, password, role FROM users WHERE email = ?');
+    $stmt = $pdo->prepare('SELECT id, name, email, password, role, profile_photo FROM users WHERE email = ?');
     $stmt->execute([$email ? strtolower($email) : '']);
     $user = $stmt->fetch();
 
@@ -45,7 +45,13 @@ require __DIR__ . '/includes/header.php';
         <label for="email">Email</label>
         <input id="email" type="email" name="email" required autocomplete="email" placeholder="nama@email.com">
         <label for="password">Kata sandi</label>
-        <input id="password" type="password" name="password" required autocomplete="current-password" placeholder="Masukkan kata sandi">
+        <div class="password-input-wrap">
+            <input id="password" type="password" name="password" required autocomplete="current-password" placeholder="Masukkan kata sandi">
+            <button class="password-visibility-toggle" type="button" data-password-toggle data-password-target="password" aria-label="Tampilkan kata sandi" aria-pressed="false">
+                <svg class="eye-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="eye-closed" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path d="m3 3 18 18"/></svg>
+            </button>
+        </div>
         <button class="btn full" type="submit">Masuk ke akun →</button>
         <p class="form-foot">Belum punya akun? <a href="<?= base_url('register.php') ?>">Daftar sekarang</a></p>
         <div class="demo-note">Kata sandi <b>password</b> hanya berlaku untuk akun demo baru setelah impor database dan sebelum kata sandi diubah. Jika admin mengatur kata sandi khusus, gunakan kata sandi tersebut.</div>

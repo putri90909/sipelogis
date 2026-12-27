@@ -19,8 +19,26 @@ $icons=[
   'logout'=>'<path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/>',
 ];
 ?>
-<aside class="sidebar">
-  <div class="side-user"><div class="avatar"><?=e(mb_substr($u['name'],0,1))?></div><div><b><?=e($u['name'])?></b><small><?=e(ucfirst($role==='user'?'Responden':($role==='counselor'?'Psikolog/Konselor':'Admin')))?></small></div></div>
+<aside class="sidebar" id="app-sidebar" aria-label="Navigasi utama">
+  <button class="sidebar-toggle" type="button" aria-label="Tutup sidebar" aria-expanded="true" aria-controls="app-sidebar">
+    <svg class="sidebar-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="m15 18-6-6 6-6"/>
+    </svg>
+  </button>
+  <?php
+    $profilePhoto = $u['profile_photo'] ?? '';
+    if (!is_string($profilePhoto) || !preg_match('/\A[a-f0-9]{32}\.(?:jpg|png|webp)\z/i', $profilePhoto)) {
+        $profilePhoto = '';
+    }
+    $profileUserTag = $role === 'user' ? 'a' : 'div';
+    $profileUserAttributes = $role === 'user'
+        ? ' href="' . e(base_url('user/profile.php')) . '" class="side-user side-user-link" aria-label="Edit profil ' . e($u['name']) . '" title="Edit profil"'
+        : ' class="side-user"';
+  ?>
+  <<?=$profileUserTag?><?=$profileUserAttributes?>>
+    <div class="avatar"><?php if ($profilePhoto): ?><img src="<?=e(base_url('user/profile_photo.php'))?>" alt=""><?php else: ?><?=e(mb_substr($u['name'],0,1))?><?php endif; ?></div>
+    <div><b><?=e($u['name'])?></b><small><?=e(ucfirst($role==='user'?'Responden':($role==='counselor'?'Psikolog/Konselor':'Admin')))?></small></div>
+  </<?=$profileUserTag?>>
   <?php foreach($menus[$role] as $m):?>
     <?php
       $isExternal=$m[0]==='whatsapp-admin';
@@ -32,10 +50,10 @@ $icons=[
           $isActive=(($_GET['view'] ?? 'responden')===($menuQuery['view'] ?? null));
       }
     ?>
-    <a class="side-link<?= $isActive ? ' active' : '' ?>" href="<?=e($isExternal ? $whatsappAdminUrl : base_url($m[0]))?>"<?= $isActive ? ' aria-current="page"' : '' ?><?= $isExternal ? ' target="_blank" rel="noopener noreferrer" aria-label="Chat Admin WhatsApp, buka di tab baru"' : '' ?>>
-      <svg class="side-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><?=$icons[$m[1]]?></svg><?=e($m[2])?>
+    <a class="side-link<?= $isActive ? ' active' : '' ?>" href="<?=e($isExternal ? $whatsappAdminUrl : base_url($m[0]))?>"<?= $isActive ? ' aria-current="page"' : '' ?><?= $isExternal ? ' target="_blank" rel="noopener noreferrer" aria-label="Chat Admin WhatsApp, buka di tab baru"' : '' ?> title="<?=e($m[2])?>">
+      <svg class="side-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><?=$icons[$m[1]]?></svg><span class="side-link-label"><?=e($m[2])?></span>
     </a>
   <?php endforeach;?>
-  <a class="side-link logout" href="<?=base_url('logout.php')?>"><svg class="side-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><?=$icons['logout']?></svg>Keluar</a>
+  <a class="side-link logout" href="<?=base_url('logout.php')?>" title="Keluar"><svg class="side-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><?=$icons['logout']?></svg><span class="side-link-label">Keluar</span></a>
 </aside>
     

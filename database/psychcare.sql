@@ -2,8 +2,13 @@ CREATE DATABASE IF NOT EXISTS psychcare_db CHARACTER SET utf8mb4 COLLATE utf8mb4
 USE psychcare_db;
 CREATE TABLE IF NOT EXISTS users (
  id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(100) NOT NULL, birth_date DATE NULL,
- gender ENUM('Perempuan','Laki-laki','Memilih tidak menjawab') NULL, phone VARCHAR(20) NULL, email VARCHAR(150) NOT NULL UNIQUE,
+ gender ENUM('Perempuan','Laki-laki','Memilih tidak menjawab') NULL, phone VARCHAR(20) NULL, profile_photo VARCHAR(255) NULL, email VARCHAR(150) NOT NULL UNIQUE,
  password VARCHAR(255) NOT NULL, role ENUM('admin','user','counselor') NOT NULL DEFAULT 'user', created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS password_reset_tokens (
+ user_id INT NOT NULL PRIMARY KEY, token_hash CHAR(64) NOT NULL, expires_at DATETIME NOT NULL,
+ created_at DATETIME NOT NULL, INDEX idx_password_reset_tokens_expiry (expires_at),
+ FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 CREATE TABLE IF NOT EXISTS screenings (
  id INT AUTO_INCREMENT PRIMARY KEY, user_id INT NOT NULL, category ENUM('depresi','kecemasan','stres') NOT NULL,
@@ -156,9 +161,14 @@ CREATE TABLE IF NOT EXISTS user_notifications (
  FOREIGN KEY(followup_id) REFERENCES consultation_followups(id) ON DELETE SET NULL
 );
 CREATE TABLE IF NOT EXISTS articles (
- id INT AUTO_INCREMENT PRIMARY KEY, title VARCHAR(180) NOT NULL, body TEXT NOT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+ id INT AUTO_INCREMENT PRIMARY KEY, title VARCHAR(180) NOT NULL, body TEXT NOT NULL, image_filename VARCHAR(255) NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 INSERT IGNORE INTO users(name,email,password,role) VALUES
 ('Administrator','admin@psychcare.local','$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi','admin'),
-('Psikolog Demo','psikolog@psychcare.local','$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi','counselor');
+('Psikolog PUSPAGA','psikolog@psychcare.local','$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi','counselor');
+UPDATE users
+SET name = 'Psikolog PUSPAGA'
+WHERE email = 'psikolog@psychcare.local'
+  AND role = 'counselor'
+  AND name = 'Psikolog PUSPAGA';
 INSERT INTO articles(title,body) SELECT 'Mengenali Stres Sehari-hari','Berikan waktu untuk beristirahat, menjaga rutinitas tidur, dan berbicara dengan orang tepercaya. Jika kesulitan berlanjut, pertimbangkan bantuan profesional.' WHERE NOT EXISTS (SELECT 1 FROM articles WHERE title='Mengenali Stres Sehari-hari');

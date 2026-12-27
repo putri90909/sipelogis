@@ -250,7 +250,7 @@ require __DIR__ . '/../includes/header.php';
                                     <?= e($domain) ?>:
                                     <?= $screening['instrument_code'] === 'dass21'
                                         ? (int) $score['score'] . ' (' . e($score['level']) . ')'
-                                        : (int) $score['raw'] . ' (mentah)' ?><?= $domain !== array_key_last($screeningScores) ? ' · ' : '' ?>
+                                        : (int) $score['raw'] . (isset($score['level']) ? ' (' . e($score['level']) . ')' : ' (mentah)') ?><?= $domain !== array_key_last($screeningScores) ? ' · ' : '' ?>
                                 <?php endforeach; ?>
                             </small>
                         <?php else: ?>

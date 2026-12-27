@@ -24,6 +24,7 @@ $users = $usersStmt->fetchAll(PDO::FETCH_ASSOC);
 $selectedUser = null;
 $results = [];
 $answerCountsByResult = [];
+$answerLabelsByResult = [];
 
 if ($selectedUserId > 0) {
     $userStmt = $pdo->prepare(
@@ -83,6 +84,9 @@ if ($selectedUserId > 0) {
                 $value = (int) $savedAnswer['value'];
                 if ($value >= 0 && $value <= 3) {
                     $answerCountsByResult[$resultId][$value]++;
+                    if (isset($savedAnswer['choice_label']) && is_string($savedAnswer['choice_label'])) {
+                        $answerLabelsByResult[$resultId][$value] = $savedAnswer['choice_label'];
+                    }
                 }
             }
         }
@@ -175,12 +179,17 @@ require __DIR__ . '/../includes/header.php';
                                     : json_decode($result['scores_json'], true, 512, JSON_THROW_ON_ERROR);
                                 $answerLabels = $instrumentCode === 'sdq'
                                     ? [0 => 'Tidak Pernah', 1 => 'Jarang', 2 => 'Sering', 3 => 'Selalu']
-                                    : [
+                                    : ($instrumentCode === 'legacy'
+                                        ? [0 => 'Pilihan 0', 1 => 'Pilihan 1', 2 => 'Pilihan 2', 3 => 'Pilihan 3']
+                                        : [
                                         0 => 'Tidak sesuai sama sekali',
                                         1 => 'Sesuai tingkat tertentu',
                                         2 => 'Cukup sesuai',
                                         3 => 'Sangat sesuai',
-                                    ];
+                                    ]);
+                                if (isset($answerLabelsByResult[$resultId])) {
+                                    $answerLabels = array_replace($answerLabels, $answerLabelsByResult[$resultId]);
+                                }
                                 $counts = $answerCountsByResult[$resultId] ?? [0 => 0, 1 => 0, 2 => 0, 3 => 0];
                                 $answerTotal = array_sum($counts);
                                 $stops = [];
@@ -210,9 +219,9 @@ require __DIR__ . '/../includes/header.php';
                                     <?php elseif ($instrumentCode === 'sdq'): ?>
                                         <p class="counselor-screening-score">
                                             <?php foreach ($scores as $domain => $score): ?>
-                                                <b><?= e($domain) ?>:</b> <?= (int) $score['raw'] ?><?= $domain !== array_key_last($scores) ? ' · ' : '' ?>
+                                                <b><?= e($domain) ?>:</b> <?= (int) $score['raw'] ?><?= isset($score['level']) ? ' (' . e($score['level']) . ')' : '' ?><?= $domain !== array_key_last($scores) ? ' · ' : '' ?>
                                             <?php endforeach; ?>
-                                            <small>(jumlah mentah, tanpa kategori)</small>
+                                            <small>(skor domain mentah; kategori hanya untuk Total Difficulties)</small>
                                         </p>
                                     <?php else: ?>
                                         <p class="counselor-screening-score"><b>Skor lama:</b> <?= e($result['total_score']) ?> / <?= (int) $result['answer_count'] * 3 ?> · <?= e($result['answer_count']) ?> jawaban</p>
@@ -244,7 +253,7 @@ require __DIR__ . '/../includes/header.php';
                                 </article>
                             <?php endforeach; ?>
                         </div>
-                        <small class="muted">Hasil screening bukan diagnosis. Skor SDQ adalah jumlah mentah dan belum diberi kategori.</small>
+                        <small class="muted">Hasil screening bukan diagnosis. Kategori SDQ Total Difficulties adalah panduan umum remaja; gunakan norma lokal bila tersedia.</small>
                     <?php endif; ?>
                 <?php endif; ?>
             </section>

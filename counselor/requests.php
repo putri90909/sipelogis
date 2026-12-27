@@ -160,6 +160,7 @@ require __DIR__ . '/../includes/header.php';
                                                 type="submit"
                                                 name="action"
                                                 value="reject"
+                                                data-reject-confirm
                                             >
                                                 Tolak
                                             </button>

@@ -60,9 +60,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'Mohon jawab seluruh pertanyaan.';
     } else {
         $answers = [];
+        $maximumAnswerValue = $instrumentCode === 'sdq' ? 2 : 3;
         for ($number = 1; $number <= $questionCount; $number++) {
             $value = filter_var($submittedAnswers[$number] ?? null, FILTER_VALIDATE_INT);
-            if ($value === false || $value === null || $value < 0 || $value > 3) {
+            if ($value === false || $value === null || $value < 0 || $value > $maximumAnswerValue) {
                 $error = 'Mohon jawab seluruh pertanyaan dengan pilihan yang tersedia.';
                 break;
             }
@@ -87,6 +88,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'question' => $questions[$number - 1],
                     'domain' => $questionDomains[$number],
                     'value' => $value,
+                    'choice_label' => $choiceLabels[$value],
                 ];
             }
 
@@ -98,7 +100,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'guardian_confirmed_at' => $needsGuardian ? date(DATE_ATOM) : null,
             ];
             $resultNote = $instrumentCode === 'sdq'
-                ? 'Jawaban dan jumlah skor mentah domain tersimpan. Kategori atau interpretasi SDQ tidak ditampilkan karena aturan skoring pada dokumen perlu dikonfirmasi.'
+                ? 'Skor domain tersimpan. Kategori Total Difficulties menggunakan panduan umum remaja dan bukan diagnosis; norma lokal dapat memberi interpretasi yang lebih akurat.'
                 : 'Hasil DASS-21 adalah skrining, bukan diagnosis. Jika hasil ini menimbulkan kekhawatiran, pertimbangkan berdiskusi dengan tenaga profesional.';
 
             try {
@@ -150,7 +152,7 @@ require __DIR__ . '/../includes/header.php';
 
         <div class="notice">
             <strong>Informasi penting</strong>
-            <p>Instrumen ini adalah alat skrining, bukan alat diagnosis. Untuk SDQ, sistem hanya menampilkan jumlah jawaban mentah dan belum memberikan kategori atau interpretasi.</p>
+            <p>Instrumen ini adalah alat skrining, bukan alat diagnosis. Kategori Total Difficulties SDQ menggunakan panduan umum remaja; gunakan norma lokal bila tersedia.</p>
         </div>
 
         <?php if ($needsGuardian): ?>

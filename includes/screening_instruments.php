@@ -8,10 +8,9 @@ function screening_instruments(): array
             'age_label' => '11–17 tahun',
             'period' => '6 bulan terakhir',
             'choice_labels' => [
-                0 => 'Tidak Pernah',
-                1 => 'Jarang',
-                2 => 'Sering',
-                3 => 'Selalu',
+                0 => 'Tidak Benar',
+                1 => 'Agak Benar',
+                2 => 'Benar',
             ],
             'domains' => [
                 'Gejala Emosional' => [3, 8, 13, 16, 24],
@@ -109,11 +108,18 @@ function calculate_screening_scores(string $instrument, array $answers): array
     }
 
     $definition = $instruments[$instrument];
+    $scoredAnswers = $answers;
+    if ($instrument === 'sdq') {
+        foreach ([7, 11, 14, 21, 25] as $reverseScoredQuestion) {
+            $scoredAnswers[$reverseScoredQuestion] = 2 - $answers[$reverseScoredQuestion];
+        }
+    }
+
     $scores = [];
     foreach ($definition['domains'] as $domain => $questionNumbers) {
         $rawScore = 0;
         foreach ($questionNumbers as $questionNumber) {
-            $rawScore += $answers[$questionNumber];
+            $rawScore += $scoredAnswers[$questionNumber];
         }
 
         if ($instrument === 'dass21') {
@@ -135,9 +141,26 @@ function calculate_screening_scores(string $instrument, array $answers): array
                 ['Gejala Emosional', 'Masalah Perilaku', 'Hiperaktivitas', 'Masalah Teman Sebaya']
             )),
         ];
+        $scores['Total Difficulties']['level'] = sdq_total_difficulties_level(
+            $scores['Total Difficulties']['raw']
+        );
     }
 
     return $scores;
+}
+
+function sdq_total_difficulties_level(int $score): string
+{
+    if ($score < 0 || $score > 40) {
+        throw new InvalidArgumentException('Skor Total Difficulties SDQ harus berada pada rentang 0–40.');
+    }
+    if ($score <= 15) {
+        return 'Normal';
+    }
+    if ($score <= 19) {
+        return 'Borderline';
+    }
+    return 'Abnormal';
 }
 
 function dass21_severity(string $domain, int $score): string

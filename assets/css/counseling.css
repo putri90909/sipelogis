@@ -1,0 +1,11 @@
+.privacy-consent{display:flex;align-items:flex-start;gap:10px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--rose);line-height:1.55}
+.privacy-consent input{margin-top:3px;flex:0 0 auto}
+.followup-cta{margin:18px;padding:18px}
+.followup-cta .btn{display:inline-flex;margin-top:8px;color:#fff}
+.chat-shell{overflow:hidden}
+.chat-head{gap:12px}
+.chat-head small{display:block;margin-top:4px}
+.chat-body{scroll-behavior:smooth}
+.chat-compose input[name=message]{min-width:0}
+.chat-compose button:disabled{opacity:.6;cursor:wait}
+@media(max-width:640px){.chat-shell{border-radius:16px}.chat-body{height:min(58vh,520px);padding:16px 12px}.chat-compose{gap:8px;padding:12px}.chat-compose .btn{white-space:nowrap}.privacy-consent{font-size:13px}.followup-cta{margin:12px 0}}

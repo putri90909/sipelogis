@@ -23,6 +23,22 @@ Registration update:
 - New users provide their birth date, gender, and phone number during registration.
 - Registration is limited to people aged 11 and over. Respondents aged 11–12 must confirm guardian accompaniment and consent before submitting screening.
 
+Profile update:
+- For an existing installation, run database/migrations/2026_11_05_add_user_profile_fields.sql first if it has not already been applied, then run database/migrations/2026_12_21_add_user_profile_photos.sql once in phpMyAdmin.
+- Respondents can click their name in the sidebar to edit their registered name, birth date, gender, phone number, and email, and upload or remove a JPG, PNG, or WebP profile photo (maximum 2 MB).
+
+Education article photos:
+- For an existing installation, run database/migrations/2026_12_22_add_article_images.sql once in phpMyAdmin.
+- Admins can add or replace an optional JPG, PNG, or WebP image for each education article (maximum 5 MB). Images appear in the user's education article cards.
+
+Password recovery:
+- For an existing installation, run database/migrations/2026_12_14_add_password_resets.sql once in phpMyAdmin.
+- If a respondent forgets their password, an administrator must verify their identity, open Admin > Responden, select “Reset password”, and securely give the new password to the account owner.
+- The reset form requires at least 8 characters and matching confirmation; it also invalidates any outstanding email-reset token. Email/SMTP is not required for this recovery flow.
+
+Psychologist account name:
+- The default psychologist account is named “Psikolog PUSPAGA”. For an existing installation, run database/migrations/2026_12_21_rename_demo_counselor.sql once in phpMyAdmin to update the default account name.
+
 Instrument screening update:
 - For an existing installation, run database/migrations/2026_11_05_add_general_screening_category.sql once in phpMyAdmin.
 - For an existing installation, also run database/migrations/2026_11_17_add_screening_instruments.sql once in phpMyAdmin.

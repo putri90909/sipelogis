@@ -3,7 +3,7 @@ require __DIR__ . '/../config/app.php';
 require_role('user');
 
 $articles = $pdo->query(
-    'SELECT id, title, body, created_at FROM articles ORDER BY created_at DESC'
+    'SELECT id, title, body, image_filename, created_at FROM articles ORDER BY created_at DESC'
 )->fetchAll(PDO::FETCH_ASSOC);
 $articleCount = count($articles);
 $articleGridClass = $articleCount < 2
@@ -30,6 +30,17 @@ require __DIR__ . '/../includes/header.php';
             <div class="<?= e($articleGridClass) ?>">
                 <?php foreach ($articles as $article): ?>
                     <article class="panel education-article-card">
+                        <?php
+                        $imageFilename = is_string($article['image_filename'])
+                            && preg_match('/\A[a-f0-9]{32}\.(?:jpg|png|webp)\z/i', $article['image_filename'])
+                                ? $article['image_filename']
+                                : '';
+                        ?>
+                        <?php if ($imageFilename !== ''): ?>
+                            <div class="education-article-art education-article-photo">
+                                <img src="<?= e(base_url('uploads/articles/' . $imageFilename)) ?>" alt="<?= e('Foto artikel: ' . $article['title']) ?>" loading="lazy">
+                            </div>
+                        <?php else: ?>
                         <div class="education-article-art" aria-hidden="true">
                             <span class="education-art-orbit education-art-orbit-one"></span>
                             <span class="education-art-orbit education-art-orbit-two"></span>
@@ -42,6 +53,7 @@ require __DIR__ . '/../includes/header.php';
                             </span>
                             <span class="education-art-label">PSYCHCARE · EDUKASI</span>
                         </div>
+                        <?php endif; ?>
                         <div class="education-article-content">
                             <span class="education-article-category">MATERI EDUKASI</span>
                             <h2><?= e($article['title']) ?></h2>

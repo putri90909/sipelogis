@@ -19,6 +19,15 @@ expectSame(null, screening_instrument_for_age(10), 'underage routing');
 $sdqScores = calculate_screening_scores('sdq', array_fill(1, 25, 1));
 expectSame(5, $sdqScores['Gejala Emosional']['raw'], 'SDQ emotional raw score');
 expectSame(20, $sdqScores['Total Difficulties']['raw'], 'SDQ raw total difficulties');
+expectSame('Abnormal', $sdqScores['Total Difficulties']['level'], 'SDQ total difficulties category');
+expectSame('Normal', sdq_total_difficulties_level(15), 'SDQ normal upper boundary');
+expectSame('Borderline', sdq_total_difficulties_level(16), 'SDQ borderline lower boundary');
+expectSame('Borderline', sdq_total_difficulties_level(19), 'SDQ borderline upper boundary');
+expectSame('Abnormal', sdq_total_difficulties_level(20), 'SDQ abnormal lower boundary');
+expectSame('Abnormal', sdq_total_difficulties_level(40), 'SDQ maximum category');
+$maxSdqScores = calculate_screening_scores('sdq', array_fill(1, 25, 2));
+expectSame(30, $maxSdqScores['Total Difficulties']['raw'], 'SDQ reverse-scored total difficulties');
+expectSame(10, $maxSdqScores['Prososial']['raw'], 'SDQ prosocial score');
 
 $dassScores = calculate_screening_scores('dass21', array_fill(1, 21, 1));
 expectSame(14, $dassScores['Depresi']['score'], 'DASS depression doubled score');
