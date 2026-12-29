@@ -80,7 +80,7 @@ require __DIR__ . '/../includes/header.php';
         <div class="page-head">
             <div>
                 <span class="eyebrow">DASHBOARD PENGGUNA</span>
-                <h1>Halo, <?= e(current_user()['name']) ?> <span aria-hidden="true">🌷</span></h1>
+                <h1>Halo, <?= e(current_user()['name']) ?></h1>
                 <p>Senang kamu hadir. Beri dirimu waktu dan ruang untuk merasa lebih baik.</p>
             </div>
             <div class="date-pill"><span aria-hidden="true">♡</span> PsychCare</div>

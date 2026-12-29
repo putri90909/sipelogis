@@ -5,6 +5,10 @@ if (current_user()) {
     redirect_dashboard();
 }
 
+if (empty($_SESSION['auth_csrf'])) {
+    $_SESSION['auth_csrf'] = bin2hex(random_bytes(32));
+}
+
 $error = '';
 $name = '';
 $birthDate = '';
@@ -13,6 +17,9 @@ $phone = '';
 $emailValue = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!hash_equals($_SESSION['auth_csrf'], (string) ($_POST['csrf_token'] ?? ''))) {
+        $error = 'Sesi formulir kedaluwarsa. Muat ulang halaman lalu coba lagi.';
+    } else {
     $name = trim($_POST['name'] ?? '');
     $birthDate = trim($_POST['birth_date'] ?? '');
     $gender = $_POST['gender'] ?? '';
@@ -73,6 +80,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
     }
+    }
 }
 
 $pageTitle = 'Daftar';
@@ -80,51 +88,51 @@ require __DIR__ . '/includes/header.php';
 ?>
 <main class="auth-wrap">
     <div class="auth-illustration">
-        <span class="big-heart">♡</span>
+        <span class="big-heart" aria-hidden="true"><svg viewBox="0 0 24 24" width="76" height="76" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 9.2c0 5-8.2 10.1-8.2 10.1S3.8 14.2 3.8 9.2a4.2 4.2 0 0 1 7.4-2.7l.8.9.8-.9a4.2 4.2 0 0 1 7.4 2.7Z"/><path d="M8.5 12h2l1.2-2.2 1.6 4.4 1.1-2.2h1.6"/></svg></span>
         <h2>Mulai dengan langkah kecil.</h2>
-        <p>Buat akun untuk mengakses screening, edukasi, dan ruang curhat.</p>
+        <p>Buat akun untuk mengakses skrining psikologi, edukasi keluarga, dan ruang curhat privat bersama konselor.</p>
     </div>
     <form class="auth-card" method="post">
         <span class="eyebrow">BUAT AKUN</span>
         <h1>Daftar PsychCare</h1>
-        <p class="muted">Lengkapi data diri untuk membuat akun.</p>
+        <p class="muted">Lengkapi data diri untuk membuat akun layanan.</p>
         <?php if ($error): ?>
             <div class="alert error"><?= e($error) ?></div>
         <?php endif; ?>
 
-        <label for="name">Nama lengkap</label>
-        <input id="name" name="name" required maxlength="100" autocomplete="name" placeholder="Nama kamu" value="<?= e($name) ?>">
+        <label class="form-label" for="name">Nama lengkap</label>
+        <input class="form-control" id="name" name="name" required maxlength="100" autocomplete="name" placeholder="Nama lengkap Anda" value="<?= e($name) ?>">
 
-        <label for="birth_date">Tanggal lahir</label>
-        <input id="birth_date" type="date" name="birth_date" required max="<?= e((new DateTimeImmutable('today'))->modify('-11 years')->format('Y-m-d')) ?>" value="<?= e($birthDate) ?>">
+        <label class="form-label" for="birth_date">Tanggal lahir</label>
+        <input class="form-control" id="birth_date" type="date" name="birth_date" required max="<?= e((new DateTimeImmutable('today'))->modify('-11 years')->format('Y-m-d')) ?>" value="<?= e($birthDate) ?>">
         <small id="age-category" class="muted" aria-live="polite"><?= $birthDate ? e($ageCategory ?? 'Usia minimum untuk mendaftar adalah 11 tahun.') : 'Usia di bawah 11 tahun tidak dapat mendaftar.' ?></small>
         <small class="muted">Responden berusia 11–12 tahun wajib didampingi orang tua/wali saat mengisi screening.</small>
 
-        <label for="gender">Jenis kelamin</label>
-        <select id="gender" name="gender" required>
+        <label class="form-label" for="gender">Jenis kelamin</label>
+        <select class="form-select" id="gender" name="gender" required>
             <option value="">Pilih jenis kelamin</option>
             <option value="Perempuan" <?= $gender === 'Perempuan' ? 'selected' : '' ?>>Perempuan</option>
             <option value="Laki-laki" <?= $gender === 'Laki-laki' ? 'selected' : '' ?>>Laki-laki</option>
             <option value="Memilih tidak menjawab" <?= $gender === 'Memilih tidak menjawab' ? 'selected' : '' ?>>Memilih tidak menjawab</option>
         </select>
 
-        <label for="phone">Nomor HP</label>
-        <input id="phone" type="tel" name="phone" required maxlength="20" autocomplete="tel" placeholder="Contoh: 081234567890" value="<?= e($phone) ?>">
+        <label class="form-label" for="phone">Nomor HP</label>
+        <input class="form-control" id="phone" type="tel" name="phone" required maxlength="20" autocomplete="tel" placeholder="081234567890" value="<?= e($phone) ?>">
 
-        <label for="email">Email</label>
-        <input id="email" type="email" name="email" required autocomplete="email" placeholder="nama@email.com" value="<?= e($emailValue) ?>">
+        <label class="form-label" for="email">Email</label>
+        <input class="form-control" id="email" type="email" name="email" required autocomplete="email" placeholder="nama@email.com" value="<?= e($emailValue) ?>">
 
-        <label for="password">Kata sandi</label>
+        <label class="form-label" for="password">Kata sandi</label>
         <div class="password-input-wrap">
-            <input id="password" type="password" name="password" minlength="8" required autocomplete="new-password" placeholder="Minimal 8 karakter">
+            <input class="form-control" id="password" type="password" name="password" minlength="8" required autocomplete="new-password" placeholder="Minimal 8 karakter">
             <button class="password-visibility-toggle" type="button" data-password-toggle data-password-target="password" aria-label="Tampilkan kata sandi" aria-pressed="false">
                 <svg class="eye-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
                 <svg class="eye-closed" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path d="m3 3 18 18"/></svg>
             </button>
         </div>
-        <label for="password_confirmation">Ulangi kata sandi</label>
+        <label class="form-label" for="password_confirmation">Ulangi kata sandi</label>
         <div class="password-input-wrap">
-            <input id="password_confirmation" type="password" name="password_confirmation" minlength="8" required autocomplete="new-password" placeholder="Masukkan kata sandi yang sama">
+            <input class="form-control" id="password_confirmation" type="password" name="password_confirmation" minlength="8" required autocomplete="new-password" placeholder="Masukkan kata sandi yang sama">
             <button class="password-visibility-toggle" type="button" data-password-toggle data-password-target="password_confirmation" aria-label="Tampilkan kata sandi" aria-pressed="false">
                 <svg class="eye-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
                 <svg class="eye-closed" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path d="m3 3 18 18"/></svg>
@@ -132,6 +140,7 @@ require __DIR__ . '/includes/header.php';
         </div>
         <small id="password-match" class="muted" aria-live="polite"></small>
 
+        <input type="hidden" name="csrf_token" value="<?= e($_SESSION['auth_csrf']) ?>">
         <button class="btn full" type="submit">Buat akun →</button>
         <p class="form-foot">Sudah punya akun? <a href="<?= base_url('login.php') ?>">Masuk</a></p>
     </form>
@@ -153,7 +162,7 @@ require __DIR__ . '/includes/header.php';
 
     function updateAgeCategory() {
         if (!birthDateInput.value) {
-            categoryLabel.textContent = 'Usia di bawah 12 tahun tidak dapat mendaftar.';
+            categoryLabel.textContent = 'Usia di bawah 11 tahun tidak dapat mendaftar.';
             return;
         }
 

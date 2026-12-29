@@ -27,6 +27,10 @@ require __DIR__ . '/../includes/header.php';
         </div>
 
         <?php if ($articles): ?>
+            <div class="education-search-bar">
+                <input class="form-control" id="education-search" type="search" placeholder="Cari topik atau judul artikel edukasi..." aria-label="Cari artikel edukasi">
+                <span class="muted small" id="education-search-count"><?= $articleCount ?> artikel ditampilkan</span>
+            </div>
             <div class="<?= e($articleGridClass) ?>">
                 <?php foreach ($articles as $article): ?>
                     <article class="panel education-article-card">

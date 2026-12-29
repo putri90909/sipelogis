@@ -77,9 +77,49 @@ if(rejectButtons.length){
 }
 
 document.querySelectorAll('form[data-confirm]').forEach(form=>form.addEventListener('submit',event=>{
-    if(!window.confirm(form.dataset.confirm)){
-        event.preventDefault();
-        event.stopImmediatePropagation();
+    if(form.dataset.confirmed==='true'){
+        delete form.dataset.confirmed;
+        return;
+    }
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const message=form.dataset.confirm||'Apakah Anda yakin ingin melanjutkan tindakan ini?';
+    if(typeof bootstrap!=='undefined'&&bootstrap.Modal){
+        let modalEl=document.getElementById('psychcareConfirmModal');
+        if(!modalEl){
+            modalEl=document.createElement('div');
+            modalEl.className='modal fade';
+            modalEl.id='psychcareConfirmModal';
+            modalEl.tabIndex=-1;
+            modalEl.setAttribute('aria-hidden','true');
+            modalEl.innerHTML=`
+                <div class="modal-dialog modal-dialog-centered modal-sm">
+                    <div class="modal-content border-0 shadow-lg" style="border-radius:18px">
+                        <div class="modal-header border-0 pb-1">
+                            <h5 class="modal-title fw-bold fs-6">Konfirmasi Tindakan</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                        </div>
+                        <div class="modal-body pt-1 pb-3 small text-muted" id="psychcareConfirmMessage"></div>
+                        <div class="modal-footer border-0 pt-0 gap-2">
+                            <button type="button" class="btn btn-light btn-small" data-bs-dismiss="modal">Batal</button>
+                            <button type="button" class="btn btn-small" id="psychcareConfirmYes">Lanjutkan</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modalEl);
+        }
+        document.getElementById('psychcareConfirmMessage').textContent=message;
+        const yesBtn=document.getElementById('psychcareConfirmYes');
+        const modal=bootstrap.Modal.getOrCreateInstance(modalEl);
+        yesBtn.onclick=()=>{
+            form.dataset.confirmed='true';
+            modal.hide();
+            HTMLFormElement.prototype.submit.call(form);
+        };
+        modal.show();
+    }else if(window.confirm(message)){
+        HTMLFormElement.prototype.submit.call(form);
     }
 }));
 
@@ -283,7 +323,7 @@ if(chatShell&&chatBody){
 }
 
 const revealTargets=document.querySelectorAll(
-    '.landing>.hero,.landing>.care-highlights,.landing>.feature-section,.landing>.care-journey,.landing>.disclaimer,.auth-wrap>*,.app-main>.page-head,.app-main>.welcome-banner,.app-main>.stats-grid,.app-main>.content-grid,.app-main>section,.app-main>.panel,.app-main>.result-card,.footer'
+    '.landing>.metrics-strip,.landing>.care-highlights,.landing>.feature-section,.landing>.instrument-showcase,.landing>.care-journey,.landing>.landing-faq,.landing>.cta-banner,.landing>.disclaimer,.auth-wrap>*,.app-main>.page-head,.app-main>.welcome-banner,.app-main>.stats-grid,.app-main>.content-grid,.app-main>section,.app-main>.panel,.app-main>.result-card,.footer'
 );
 if('IntersectionObserver' in window&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
     const revealObserver=new IntersectionObserver((entries,observer)=>{
@@ -293,11 +333,154 @@ if('IntersectionObserver' in window&&!window.matchMedia('(prefers-reduced-motion
                 observer.unobserve(entry.target);
             }
         });
-    },{threshold:.12,rootMargin:'0px 0px -24px 0px'});
+    },{threshold:.08,rootMargin:'0px 0px -20px 0px'});
 
     revealTargets.forEach((element,index)=>{
         element.classList.add('motion-reveal');
         element.style.setProperty('--reveal-delay',`${index%4*65}ms`);
         revealObserver.observe(element);
     });
+}
+
+// Scroll progress bar, dynamic frosted topbar & Back-to-Top button
+const progressBar=document.querySelector('.scroll-progress-bar');
+const topbar=document.querySelector('.topbar');
+let backToTop=null;
+if(document.body.scrollHeight>window.innerHeight+300||document.body.classList.contains('landing-page')){
+    backToTop=document.createElement('button');
+    backToTop.type='button';
+    backToTop.className='back-to-top';
+    backToTop.setAttribute('aria-label','Kembali ke atas');
+    backToTop.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>';
+    backToTop.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+    document.body.appendChild(backToTop);
+}
+const onScrollEffects=()=>{
+    const y=window.scrollY||document.documentElement.scrollTop;
+    if(progressBar){
+        const max=Math.max(1,document.documentElement.scrollHeight-window.innerHeight);
+        progressBar.style.width=`${Math.min(100,Math.max(0,(y/max)*100))}%`;
+    }
+    topbar?.classList.toggle('is-scrolled',y>18);
+    backToTop?.classList.toggle('is-visible',y>360);
+};
+window.addEventListener('scroll',onScrollEffects,{passive:true});
+onScrollEffects();
+
+// Cursor-tracking spotlight glow on cards
+const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(!reducedMotion&&window.matchMedia('(pointer: fine)').matches){
+    document.querySelectorAll('.feature-card,.metric-tile,.instrument-dimensions>div,.landing-page .care-highlights article').forEach(card=>{
+        card.addEventListener('mousemove',event=>{
+            const rect=card.getBoundingClientRect();
+            card.style.setProperty('--mx',`${event.clientX-rect.left}px`);
+            card.style.setProperty('--my',`${event.clientY-rect.top}px`);
+        });
+    });
+
+    // Subtle 3D tilt on hero partner card
+    document.querySelectorAll('[data-tilt-card]').forEach(card=>{
+        card.addEventListener('mousemove',event=>{
+            const rect=card.getBoundingClientRect();
+            const px=(event.clientX-rect.left)/rect.width-0.5;
+            const py=(event.clientY-rect.top)/rect.height-0.5;
+            card.style.transform=`perspective(900px) rotateY(${px*10}deg) rotateX(${-py*10}deg) translateY(-4px)`;
+        });
+        card.addEventListener('mouseleave',()=>{
+            card.style.transform='';
+        });
+    });
+}
+
+// Smooth animated numeric counters on dashboard stat cards
+if(!reducedMotion){
+    document.querySelectorAll('.stat-card h2,.dashboard-stat-card .stat-value').forEach(el=>{
+        const raw=el.textContent.trim();
+        if(!/^\d+$/.test(raw))return;
+        const target=Number(raw);
+        if(target<=0)return;
+        const duration=750;
+        const start=performance.now();
+        const step=now=>{
+            const p=Math.min(1,(now-start)/duration);
+            const eased=1-Math.pow(1-p,3);
+            el.textContent=String(Math.round(target*eased));
+            if(p<1)requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+    });
+}
+
+document.querySelectorAll('.table-wrap table').forEach(table=>{
+    table.classList.add('table','table-hover','align-middle','mb-0');
+});
+
+const screeningForm=document.querySelector('.screening-form');
+if(screeningForm){
+    const questions=[...screeningForm.querySelectorAll('.question')];
+    const progressFill=screeningForm.querySelector('.progress-line span');
+    const updateScreeningProgress=()=>{
+        if(!progressFill||!questions.length)return;
+        const answered=questions.filter(q=>q.querySelector('input[type="radio"]:checked')).length;
+        progressFill.style.width=`${Math.round((answered/questions.length)*100)}%`;
+    };
+    screeningForm.addEventListener('change',updateScreeningProgress);
+    updateScreeningProgress();
+}
+
+const eduSearch=document.getElementById('education-search');
+if(eduSearch){
+    const cards=[...document.querySelectorAll('.education-article-card')];
+    const countEl=document.getElementById('education-search-count');
+    eduSearch.addEventListener('input',()=>{
+        const q=eduSearch.value.trim().toLowerCase();
+        let visible=0;
+        cards.forEach(card=>{
+            const match=!q||card.textContent.toLowerCase().includes(q);
+            card.style.display=match?'':'none';
+            if(match)visible++;
+        });
+        if(countEl)countEl.textContent=`${visible} artikel ditampilkan`;
+    });
+}
+
+document.querySelectorAll('.table-wrap').forEach(wrap=>{
+    const table=wrap.querySelector('table');
+    const tbody=table?.querySelector('tbody');
+    if(!table||!tbody)return;
+    const rows=[...tbody.querySelectorAll('tr')];
+    if(rows.length<2)return;
+    const bar=document.createElement('div');
+    bar.className='table-search-bar';
+    bar.innerHTML=`<input class="form-control form-control-sm" type="search" placeholder="Cari data pada tabel..." aria-label="Cari data pada tabel"><span class="table-search-count">${rows.length} baris</span>`;
+    wrap.parentNode.insertBefore(bar,wrap);
+    const input=bar.querySelector('input');
+    const count=bar.querySelector('.table-search-count');
+    input.addEventListener('input',()=>{
+        const q=input.value.trim().toLowerCase();
+        let shown=0;
+        rows.forEach(row=>{
+            const match=!q||row.textContent.toLowerCase().includes(q);
+            row.style.display=match?'':'none';
+            if(match)shown++;
+        });
+        count.textContent=`${shown} baris`;
+    });
+});
+
+if(typeof bootstrap!=='undefined'&&bootstrap.Toast){
+    const feedbackBanner=document.querySelector('.app-main .alert.success, .auth-card .notice');
+    if(feedbackBanner&&feedbackBanner.textContent.trim()){
+        const container=document.createElement('div');
+        container.className='toast-container position-fixed top-0 end-0 p-3';
+        container.style.zIndex='1080';
+        const toastEl=document.createElement('div');
+        toastEl.className='toast align-items-center border-0 shadow-lg psychcare-toast';
+        toastEl.setAttribute('role','status');
+        toastEl.innerHTML=`<div class="d-flex"><div class="toast-body"></div><button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Tutup"></button></div>`;
+        toastEl.querySelector('.toast-body').textContent=feedbackBanner.textContent.trim();
+        container.appendChild(toastEl);
+        document.body.appendChild(container);
+        bootstrap.Toast.getOrCreateInstance(toastEl,{delay:4200}).show();
+    }
 }

@@ -91,11 +91,11 @@ require __DIR__ . '/../includes/header.php';
         </section>
 
         <section class="notice" style="margin-top:24px">
-            <b>Untuk mengetahui hasil rinci</b>
-            <p>Hasil screening akan terlihat di Riwayat Screening psikolog yang menangani setelah kamu mengajukan sesi dan menyetujui berbagi hasil di Ruang Curhat. Hasil ini dapat dibahas bersama psikolog atau admin untuk mendapatkan penjelasan dan dukungan yang sesuai.</p>
+            <b>Langkah selanjutnya untuk mengetahui hasil rinci</b>
+            <p>1. Ajukan sesi di <b>Ruang Curhat</b> dan setujui izin privasi agar psikolog dapat meninjau riwayat skriningmu.<br>2. Atau hubungi <b>Admin PUSPAGA</b> via WhatsApp untuk bantuan penjadwalan.<br>3. Pantau jadwal dan catatan hasil konsultasi pada bagian di bawah ini.</p>
             <div class="result-actions">
-                <a class="btn" href="<?= base_url('user/chat.php') ?>">Hubungi psikolog</a>
-                <a class="btn btn-whatsapp" href="<?= e($whatsappRoomUrl) ?>">Hubungi admin</a>
+                <a class="btn" href="<?= base_url('user/chat.php') ?>">Lanjut ke Ruang Curhat →</a>
+                <a class="btn btn-light" href="<?= e($whatsappRoomUrl) ?>" target="_blank" rel="noopener noreferrer">Hubungi Admin WhatsApp ↗</a>
             </div>
         </section>
 
@@ -149,6 +149,7 @@ require __DIR__ . '/../includes/header.php';
         </section>
 
         <div class="result-actions" style="margin-top:20px">
+            <button class="btn" type="button" onclick="window.print()">Cetak / Simpan PDF</button>
             <a class="btn btn-light" href="<?= base_url('user/dashboard.php') ?>">Kembali ke dashboard</a>
             <a class="btn btn-light" href="<?= base_url('user/screening.php') ?>">Isi screening lagi</a>
         </div>

@@ -86,9 +86,9 @@ require __DIR__ . '/includes/header.php';
 ?>
 <main class="auth-wrap">
     <div class="auth-illustration">
-        <span class="big-heart">♡</span>
+        <span class="big-heart" aria-hidden="true"><svg viewBox="0 0 24 24" width="76" height="76" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
         <h2>Amankan kembali akunmu.</h2>
-        <p>Buat kata sandi baru yang hanya kamu ketahui.</p>
+        <p>Buat kata sandi baru yang kuat dan hanya Anda ketahui.</p>
     </div>
     <form class="auth-card" method="post">
         <span class="eyebrow">PEMULIHAN AKUN</span>

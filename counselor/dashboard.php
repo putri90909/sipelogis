@@ -76,9 +76,9 @@ require __DIR__ . '/../includes/header.php';
         </div>
 
         <div class="stats-grid">
-            <article class="stat-card counselor-stat-card"><span class="stat-icon">◷</span><p>Permintaan baru</p><h2><?= $pending ?></h2><small>Menunggu respons</small></article>
-            <article class="stat-card counselor-stat-card"><span class="stat-icon mint">☏</span><p>Chat aktif</p><h2><?= $active ?></h2><small>Percakapan diterima</small></article>
-            <article class="stat-card counselor-stat-card"><span class="stat-icon lavender">✓</span><p>Chat selesai</p><h2><?= $completed ?></h2><small>Percakapan ditutup</small></article>
+            <article class="stat-card counselor-stat-card"><span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><p>Permintaan baru</p><h2><?= $pending ?></h2><small>Menunggu respons</small></article>
+            <article class="stat-card counselor-stat-card"><span class="stat-icon mint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8Z"/></svg></span><p>Chat aktif</p><h2><?= $active ?></h2><small>Percakapan diterima</small></article>
+            <article class="stat-card counselor-stat-card"><span class="stat-icon lavender" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><p>Chat selesai</p><h2><?= $completed ?></h2><small>Percakapan ditutup</small></article>
         </div>
 
         <div class="content-grid">
